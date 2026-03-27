@@ -1,5 +1,5 @@
 ```
-   🛰️ [go235:SNAK]  --PROXIMITY-1 (235.1)-->  📡 [go235:SNAK]
-   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-[LOSSY UDP PIPE]  ❌ <drop>  🟢 <ack>  🌀 <reorder>  ❌ <drop>
+🛰️ ──( go235 )──[  🐍  ]──( UDP 〰️ )──> LANDER 📡
+────────────────────────────────────────────────────
+[ CCSDS 211.0-B | Short-Range Space Communication ]
 ```
