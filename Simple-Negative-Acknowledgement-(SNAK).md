@@ -1,11 +1,45 @@
-Simple Negative Acknowledgement (SNAK) is a proof of concept testing protocol to simulate traffic over a go235 session. SNAK sets expectations with an initial message, once the expectations are acknowledged it begins transmitting all data segments. Once they are all sent an Fin message is sent. At this point the receiver will verify    SNAK operates in two modes: 
+Simple Negative Acknowledgement (SNAK) is a proof of concept testing protocol to simulate traffic over a go235 session. SNAK sets expectations with an initial message, once the expectations are acknowledged it begins transmitting all data segments. Once they are all sent an Fin message is sent. At this point the receiver will preform an integrity check based on the expectation. If this fails it will request missing messages. SNAK operates in two modes: 
 
 1. Producer - Sends data to a consumer. 
 2. Consumer - Listens for data from a Producer. 
 
-Figure 1 details the sequence 
+Figure 1 shows the SAK protocol. Any stage with a red mark has not been implemented in code. 
 
+***Figure 1**: SNAK Sequence Diagram.*
 
+```mermaid
+sequenceDiagram
+    autonumber
+    
+    loop Until All IDs Verified
+        Producer->>+Consumer: Set Expectation 🔴
+        Consumer->>+Producer: Ack Expectation 🔴
+        
+        loop Send Data
+            Producer->>+Consumer: Send ID (1)
+            Producer->>+Consumer: Send ID (2)
+            Producer->>+Consumer: Send ID (n)
+        end
+        
+        Producer->>+Consumer: Fin 
+        
+        Note over Consumer: Integrity Check
+        
+        alt Missing Data Detected
+            Consumer-->>Producer: Request Reset/Resend All
+            Note right of Producer: Process Restarts from Step 1
+        else All Data OK
+            Consumer->>Producer: Final ACK 🔴
+            Note over Producer, Consumer: Terminate Loop
+        end
+    end
+```
+
+## Detailed Sequence Diagram 
+
+This is an AI generated detailed diagram of SNAK based on the current implementation. 
+
+***Figure 2**: Detailed Sequence Diagram.*
 ```mermaid
 sequenceDiagram
     autonumber
@@ -40,36 +74,5 @@ sequenceDiagram
         Enc-->>SNAK: Error: Invalid Protocol
         SNAK-->>SNAK: Drop Packet / Log Error
         Note right of SNAK: (Skip to End)
-    end
-```
-
-
-***Figure 1**: SNAK Sequence Diagram.*
-
-```mermaid
-sequenceDiagram
-    autonumber
-    
-    loop Until All IDs Verified
-        Producer->>+Consumer: Set Expectation 🔴
-        Consumer->>+Producer: Ack Expectation 🔴
-        
-        loop Send Data
-            Producer->>+Consumer: Send ID (1)
-            Producer->>+Consumer: Send ID (2)
-            Producer->>+Consumer: Send ID (n)
-        end
-        
-        Producer->>+Consumer: Fin 
-        
-        Note over Consumer: Integrity Check
-        
-        alt Missing Data Detected
-            Consumer-->>Producer: Request Reset/Resend All
-            Note right of Producer: Process Restarts from Step 1
-        else All Data OK
-            Consumer->>Producer: Final ACK 🔴
-            Note over Producer, Consumer: Terminate Loop
-        end
     end
 ```
